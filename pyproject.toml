@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stackcheck"
+version = "0.1.0"
+description = "Compare the containers Docker runs with a desired-state file and print each problem with its severity and the exact fix."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "West" }]
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6.0"]
+classifiers = [
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Monitoring",
+  "License :: Other/Proprietary License",
+]
+
+[project.urls]
+Source = "https://github.com/GoWithWest/stackcheck"
+
+[project.scripts]
+stackcheck = "stackcheck.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

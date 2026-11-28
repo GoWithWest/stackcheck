@@ -1,0 +1,40 @@
+# What should exist on this Docker host, and why.
+# state: running   must be up all the time
+#        on-demand may be stopped (jobs, one-off tools); still checked for crash loops and health
+#        ignore    never reported
+# note:  one line saying what it is and why it is here (required)
+# image: optional; when set, a container running a different image is reported as image_drift
+# fix / severity: optional per-container overrides of the runbook, keyed by problem kind
+
+containers:
+  nginx:
+    state: running
+    note: Reverse proxy in front of the app, terminates TLS.
+    image: nginx:1.27-alpine
+
+  app:
+    state: running
+    note: The web application itself.
+    fix:
+      exited: docker compose -f /srv/app/compose.yml up -d app
+
+  postgres:
+    state: running
+    note: Main database for app.
+    image: postgres:16-alpine
+    fix:
+      missing: docker compose -f /srv/app/compose.yml up -d postgres
+
+  redis:
+    state: running
+    note: Cache and job queue for app; app degrades without it, does not stop.
+    severity:
+      exited: warning
+
+  backup:
+    state: on-demand
+    note: Nightly database dump, started by cron, exits when done.
+
+  "buildx_buildkit_*":
+    state: ignore
+    note: Build helpers created by docker buildx; come and go.

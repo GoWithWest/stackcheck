@@ -1,0 +1,26 @@
+# Problem kind -> severity and the exact fix to run.
+# severity: critical (exit 2) | warning (exit 1) | info (reported, exit 0)
+# Placeholders in fix: {name} {image} {expected_image} {status} {exit_code}
+#                      {restart_count} {health} {note}
+# Write {{ and }} for a literal brace (for example in docker --format templates).
+# Kinds you leave out keep the built-in default.
+
+problems:
+  missing:
+    severity: critical
+    fix: "docker compose up -d {name}"
+  exited:
+    severity: critical
+    fix: "docker start {name} && docker logs --tail 50 {name}"
+  crash_looping:
+    severity: critical
+    fix: "docker logs --tail 100 {name}"
+  unhealthy:
+    severity: warning
+    fix: "docker inspect --format '{{{{json .State.Health.Log}}}}' {name} && docker restart {name}"
+  image_drift:
+    severity: warning
+    fix: "docker compose pull {name} && docker compose up -d {name}"
+  untracked:
+    severity: warning
+    fix: "declare {name} in desired-state.yml, or remove it: docker rm -f {name}"
